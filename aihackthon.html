@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Wellness Monitor</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f0f8ff;
+      padding: 20px;
+    }
+    h1 {
+      color: #333333;
+    }
+    .mood-btns {
+      margin: 20px;
+    }
+    button {
+      font-size: 30px;
+      margin: 10px;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    #recommendation {
+      margin-top: 20px;
+      font-weight: bold;
+      color: #9d6262;
+    }
+    canvas {
+      margin-top: 30px;
+      background: rgb(249, 250, 251);
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <h1>🌱 Student Wellness Monitor</h1>
+  <p>How are you feeling today?</p>
+
+  <div class="mood-btns">
+    <button onclick="saveMood('happy')">😊</button>
+    <button onclick="saveMood('neutral')">😐</button>
+    <button onclick="saveMood('sad')">😢</button>
+    <button onclick="saveMood('angry')">😡</button>
+  </div>
+
+  <p id="recommendation"></p>
+
+  <canvas id="moodChart" width="400" height="200"></canvas>
+
+  <script>
+    let moods = JSON.parse(localStorage.getItem("moods")) || [];
+
+    function saveMood(mood) {
+      const today = new Date().toLocaleDateString();
+      moods.push({ date: today, mood: mood });
+      localStorage.setItem("moods", JSON.stringify(moods));
+      showRecommendation(mood);
+      updateChart();
+    }
+
+    function showRecommendation(mood) {
+      const rec = document.getElementById("recommendation");
+      if (mood === "happy") rec.innerText = " keep shining ✨";
+      else if (mood === "neutral") rec.innerText = "stay balanced ⚖️";
+      else if (mood === "sad") rec.innerText = "Take a break & talk to a friend 💙";
+      else if (mood === "angry") rec.innerText = "channel your energy into exercise 💪";
+    }
+
+    function updateChart() {
+      const ctx = document.getElementById("moodChart").getContext("2d");
+      const labels = moods.map(m => m.date);
+      const data = moods.map(m => {
+        if (m.mood === "happy") return 3;
+        if (m.mood === "neutral") return 2;
+        if (m.mood === "sad") return 1;
+        if (m.mood === "angry") return 0;
+      });
+
+      if (window.moodChartInstance) window.moodChartInstance.destroy();
+
+      window.moodChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Mood Trend',
+            data: data,
+            borderColor: 'blue',
+            fill: false,
+            tension: 0.3
+          }]
+        },
+        options: {
+          scales: {
+            y: {
+              min: 0,
+              max: 3,
+              ticks: {
+                stepSize: 1,
+                callback: function(value) {
+                  return ["Angry", "Sad", "Neutral", "Happy"][value];
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    updateChart();
+  </script>
+</body>
+</html>
